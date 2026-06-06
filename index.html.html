@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Up Game Manual via WhatsApp</title>
+    <style>
+        /* Desain Modern Gelap - Sangat Nyaman di HP */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #0f1115;
+            color: #f1f5f9;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .wrapper {
+            width: 100%;
+            max-width: 480px;
+            background: #171a21;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #232836;
+        }
+        .header-title {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header-title h2 {
+            color: #00ffaa;
+            font-size: 22px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .header-title p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            background-color: #1e2330;
+            border: 1px solid #2d3548;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus {
+            border-color: #00ffaa;
+            box-shadow: 0 0 8px rgba(0, 255, 170, 0.2);
+        }
+        input::placeholder {
+            color: #64748b;
+        }
+        .btn-pay {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #25d366, #1ebd59);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            transition: 0.2s;
+        }
+        .btn-pay:active {
+            transform: scale(0.98);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #475569;
+            border-top: 1px solid #232836;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header-title">
+        <h2>🎮 TAUFIK STORE TOP UP</h2>
+        <p>Proses Cepat & Pembayaran Aman Langsung ke WhatsApp Admin</p>
+    </div>
+
+    <form id="orderForm">
+        <div class="form-group">
+            <label for="gameSelect">1. Pilih Game</label>
+            <select id="gameSelect" onchange="updateProductList()">
+                <option value="Mobile Legends">Mobile Legends</option>
+                <option value="Free Fire">Free Fire</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label id="idLabel" for="gameId">2. Masukkan Data Akun</label>
+            <input type="text" id="gameId" placeholder="Contoh: 12345678 (2345)" required>
+        </div>
+
+        <div class="form-group">
+            <label for="productSelect">3. Pilih Nominal / Item</label>
+            <select id="productSelect">
+                </select>
+        </div>
+
+        <button type="button" class="btn-pay" onclick="sendToWhatsApp()">
+            Beli via WhatsApp Sekarang
+        </button>
+    </form>
+
+    <div class="footer">
+        &copy; 2026 Store Top Up Manual. All Rights Reserved.
+    </div>
+</div>
+
+<script>
+// Data harga resmi sesuai list yang kamu berikan
+const mlProducts = [
+    { text: "3 Diamonds - Rp2.000", val: "3 Diamonds (Rp2.000)" },
+    { text: "5 Diamonds - Rp2.500", val: "5 Diamonds (Rp2.500)" },
+    { text: "12 (11+1) Diamond - Rp4.500", val: "12 (11+1) Diamond (Rp4.500)" },
+    { text: "19 (17+2) Diamond - Rp6.000", val: "19 (17+2) Diamond (Rp6.000)" },
+    { text: "28 (25+3) Diamond - Rp8.500", val: "28 (25+3) Diamond (Rp8.500)" },
+    { text: "44 (40+4) Diamond - Rp12.500", val: "44 (40+4) Diamond (Rp12.500)" },
+    { text: "59 (53+6) Diamond - Rp15.500", val: "59 (53+6) Diamond (Rp15.500)" },
+    { text: "85 (77+8) Diamond - Rp22.500", val: "85 (77+8) Diamond (Rp22.500)" },
+    { text: "144 (130+14) Diamond - Rp37.500", val: "144 (130+14) Diamond (Rp37.500)" },
+    { text: "170 (154+16) Diamond - Rp47.000", val: "170 (154+16) Diamond (Rp47.000)" },
+    { text: "240 (217+23) Diamond - Rp65.000", val: "240 (217+23) Diamond (Rp65.000)" },
+    { text: "296 (256+40) Diamond - Rp81.000", val: "296 (256+40) Diamond (Rp81.000)" },
+    { text: "408 (367+41) Diamond - Rp110.000", val: "408 (367+41) Diamond (Rp110.000)" },
+    { text: "Weekly Diamond Pass 220 - Rp30.500", val: "Weekly Diamond Pass 220 (Rp30.500)" },
+    { text: "Weekly Diamond Pass 440 - Rp59.000", val: "Weekly Diamond Pass 440 (Rp59.000)" },
+    { text: "Weekly Diamond Pass 660 - Rp87.000", val: "Weekly Diamond Pass 660 (Rp87.000)" },
+    { text: "Starlight Membership - Rp90.000", val: "Starlight Membership (Rp90.000)" }
+];
+
+const ffProducts = [
+    { text: "5 Diamond - Rp1.000", val: "5 Diamond (Rp1.000)" },
+    { text: "12 Diamond - Rp2.000", val: "12 Diamond (Rp2.000)" },
+    { text: "50 Diamond - Rp7.500", val: "50 Diamond (Rp7.500)" },
+    { text: "70 Diamond - Rp9.500", val: "70 Diamond (Rp9.500)" },
+    { text: "140 Diamond - Rp19.000", val: "140 Diamond (Rp19.000)" },
+    { text: "210 Diamond - Rp29.000", val: "210 Diamond (Rp29.000)" },
+    { text: "355 Diamond - Rp48.000", val: "355 Diamond (Rp48.000)" },
+    { text: "720 Diamond - Rp95.000", val: "720 Diamond (Rp95.000)" },
+    { text: "1450 Diamond - Rp190.000", val: "1450 Diamond (Rp190.000)" },
+    { text: "2180 Diamond - Rp285.000", val: "2180 Diamond (Rp285.000)" },
+    { text: "3640 Diamond - Rp480.000", val: "3640 Diamond (Rp480.000)" },
+    { text: "Booyah Pass - Rp48.000", val: "Booyah Pass (Rp48.000)" }
+];
+
+// Fungsi mengganti list nominal secara otomatis saat game diubah
+function updateProductList() {
+    const game = document.getElementById('gameSelect').value;
+    const productSelect = document.getElementById('productSelect');
+    const idLabel = document.getElementById('idLabel');
+    const gameIdInput = document.getElementById('gameId');
+
+    // Kosongkan isi pilihan sebelumnya
+    productSelect.innerHTML = "";
+
+    let selectedProducts = [];
+
+    if (game === "Mobile Legends") {
+        idLabel.innerText = "2. Masukkan User ID & Zone ID";
+        gameIdInput.placeholder = "Contoh: 12345678 (2345)";
+        selectedProducts = mlProducts;
+    } else if (game === "Free Fire") {
+        idLabel.innerText = "2. Masukkan Player ID";
+        gameIdInput.placeholder = "Contoh: 987654321";
+        selectedProducts = ffProducts;
+    }
+
+    // Masukkan data baru ke dalam dropdown select
+    selectedProducts.forEach(product => {
+        let opt = document.createElement('option');
+        opt.value = product.val;
+        opt.innerHTML = product.text;
+        productSelect.appendChild(opt);
+    });
+}
+
+// Jalankan fungsi ini sekali di awal agar saat web dibuka pertama kali, list ML langsung terisi
+updateProductList();
+
+// Fungsi mengirim detail pesanan ke WhatsApp kamu
+function sendToWhatsApp() {
+    // ⚠️ GANTI DI BAWAH INI: Ubah nomor di dalam tanda petik dengan nomor WA-mu sendiri!
+    // Contoh: const nomorWA = "6282134469609";
+    const nomorWA = "6282134469609"; 
+
+    const game = document.getElementById('gameSelect').value;
+    const idUser = document.getElementById('gameId').value;
+    const produk = document.getElementById('productSelect').value;
+
+    // Cek apakah pembeli sudah mengisi ID atau belum
+    if (!idUser.trim()) {
+        alert("Harap isi Data Akun / ID Game kamu terlebih dahulu!");
+        return;
+    }
+
+    // Format susunan pesan rapi yang akan dikirim ke chat WhatsApp kamu
+    const pesan = `Halo Admin, saya mau order Top Up via Web 🎮TAUFIK STORE` +
+                  `*DETAIL PESANAN:` +
+                  `• *Game:* ${game}` +
+                  `• *ID / Data Akun:* ${idUser}` +
+                  `• *Produk:* ${produk}` +
+                  `Mohon totalan harga dan instruksi pembayarannya ya min. Terima kasih!`;
+
+    // Alihkan halaman secara otomatis ke WhatsApp pembeli
+    const urlWA = `https://api.whatsapp.com/send?phone=${nomorWA}&text=${encodeURIComponent(pesan)}`;
+    window.open(urlWA, '_blank');
+}
+</script>
+
+</body>
+</html>
